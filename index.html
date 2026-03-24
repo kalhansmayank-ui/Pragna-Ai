@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pragna</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        pragna: {
+                            bgLight: '#ffffff',
+                            bgDark: '#111111',
+                            surfaceLight: '#f4f4f5',
+                            surfaceDark: '#1e1e20',
+                            borderLight: '#e4e4e7',
+                            borderDark: '#27272a',
+                            textLight: '#18181b',
+                            textDark: '#f4f4f5',
+                            sidebarLight: '#f9fafb',
+                            sidebarDark: '#18181b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Highlight.js for Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
+
+    <style>
+        /* Base Formats & Mobile Fixes */
+        html, body {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            background-color: var(--bg-color, #ffffff);
+            scroll-behavior: smooth;
+        }
+
+        .dark body { background-color: #111111; }
+
+        /* Professional Fallback Loader */
+        #loading {
+            position: fixed; inset: 0; background-color: #111111;
+            z-index: 999999; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.6s;
+        }
+        
+        .logo-draw {
+            stroke-dasharray: 200;
+            stroke-dashoffset: 200;
+            animation: drawLine 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards, floatGlow 3s ease-in-out infinite alternate 1s;
+        }
+
+        @keyframes drawLine { to { stroke-dashoffset: 0; } }
+        @keyframes floatGlow {
+            from { filter: drop-shadow(0 0 2px rgba(255,255,255,0.2)); transform: translateY(0px); }
+            to { filter: drop-shadow(0 0 12px rgba(255,255,255,0.6)); transform: translateY(-4px); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Markdown Prose Styling */
+        .markdown-body { font-size: 0.95rem; line-height: 1.6; color: inherit; }
+        .markdown-body p { margin-bottom: 1rem; }
+        .markdown-body p:last-child { margin-bottom: 0; }
+        .markdown-body strong { font-weight: 600; color: inherit; }
+        .markdown-body ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+        .markdown-body ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 { font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        .markdown-body h1 { font-size: 1.5em; }
+        .markdown-body h2 { font-size: 1.25em; }
+        .markdown-body h3 { font-size: 1.1em; }
+        .markdown-body a { color: #3b82f6; text-decoration: underline; }
+        
+        /* Inline Code */
+        .markdown-body :not(pre) > code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(120, 120, 120, 0.15); padding: 0.2em 0.4em; border-radius: 6px; font-size: 0.85em;
+        }
+
+        /* Think Blocks */
+        .markdown-body blockquote {
+            border-left: 4px solid #cbd5e1; padding-left: 1rem; color: #64748b;
+            margin-bottom: 1rem; font-style: italic; background: rgba(0,0,0,0.02);
+            padding-top: 0.5rem; padding-bottom: 0.5rem; border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .dark .markdown-body blockquote { border-left-color: #475569; color: #94a3b8; background: rgba(255,255,255,0.02); }
+
+        /* Code Blocks */
+        .code-block pre { margin: 0 !important; border-radius: 0 0 0.75rem 0.75rem !important; }
+
+        /* Streaming Cursor */
+        .cursor-blink::after {
+            content: '▋'; display: inline-block; animation: blink 1s step-start infinite;
+            margin-left: 4px; color: #3b82f6; vertical-align: text-bottom;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Textarea Auto-resize constraints */
+        textarea { resize: none; max-height: 180px; }
+
+        /* Transitions */
+        #sidebar { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        #sidebar-overlay { transition: opacity 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="text-pragna-textLight bg-pragna-bgLight dark:bg-pragna-bgDark dark:text-pragna-textDark antialiased text-sm sm:text-base selection:bg-blue-200 dark:selection:bg-blue-900">
+
+    <!-- Premium Geometric SVG Logo (Hidden Definition) -->
+    <svg style="display:none;">
+        <symbol id="pragna-logo" viewBox="0 0 100 100">
+            <!-- Background Shape -->
+            <rect width="100" height="100" rx="24" fill="#111111" />
+            <!-- Line Art Isometric Hexagon/Cubes perfectly matching the uploaded image -->
+            <g transform="translate(50, 50)" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                <!-- 6 Rhombuses forming the hexagonal lattice -->
+                <g id="cube-petal">
+                    <polygon points="0,-16 13.856,-8 13.856,-24 0,-32" />
+                </g>
+                <use href="#cube-petal" transform="rotate(60)" />
+                <use href="#cube-petal" transform="rotate(120)" />
+                <use href="#cube-petal" transform="rotate(180)" />
+                <use href="#cube-petal" transform="rotate(240)" />
+                <use href="#cube-petal" transform="rotate(300)" />
+            </g>
+        </symbol>
+    </svg>
+
+    <!-- Professional Startup Loader -->
+    <div id="loading">
+        <svg class="w-24 h-24 mb-6 logo-draw" viewBox="0 0 100 100">
+            <rect width="100" height="100" rx="24" fill="#111111" />
+            <g transform="translate(50, 50)" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+                <g id="draw-petal"><polygon points="0,-16 13.856,-8 13.856,-24 0,-32" /></g>
+                <use href="#draw-petal" transform="rotate(60)" />
+                <use href="#draw-petal" transform="rotate(120)" />
+                <use href="#draw-petal" transform="rotate(180)" />
+                <use href="#draw-petal" transform="rotate(240)" />
+                <use href="#draw-petal" transform="rotate(300)" />
+            </g>
+        </svg>
+        <h1 class="text-xl font-bold tracking-[0.3em] text-white uppercase">Pragna</h1>
+    </div>
+
+    <!-- Main App Wrapper: Native Flex Layout (NO h-screen overflow-hidden) -->
+    <div id="app" class="flex min-h-[100dvh] w-full relative">
+        
+        <!-- Mobile Sidebar Overlay -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-40 hidden opacity-0 lg:hidden backdrop-blur-sm" onclick="toggleSidebar()"></div>
+
+        <!-- Left Sidebar (Fixed position, stays in place) -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-[280px] bg-pragna-sidebarLight dark:bg-pragna-sidebarDark transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col h-[100dvh] border-r border-pragna-borderLight dark:border-pragna-borderDark shadow-2xl lg:shadow-none">
+            
+            <!-- Sidebar Header -->
+            <div class="p-5 flex items-center justify-between">
+                <div class="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity" onclick="startNewChat()">
+                    <svg class="w-8 h-8 drop-shadow-sm"><use href="#pragna-logo"></use></svg>
+                    <span class="text-xl font-bold tracking-tight text-gray-800 dark:text-gray-100">Pragna</span>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-gray-800 dark:hover:text-white p-1 transition-colors">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- New Chat Button -->
+            <div class="px-4 pb-4 mt-2">
+                <button onclick="startNewChat()" class="flex items-center justify-between bg-white dark:bg-[#202124] border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 text-pragna-textLight dark:text-pragna-textDark rounded-xl py-3 px-4 font-medium transition-all w-full shadow-sm hover:shadow">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-plus text-blue-500"></i> New chat</span>
+                    <i class="fa-solid fa-pen-to-square text-xs text-gray-400"></i>
+                </button>
+            </div>
+
+            <!-- Chat History List -->
+            <div class="flex-1 overflow-y-auto px-3 py-2 space-y-1" id="chatList"></div>
+
+            <!-- Footer Theme Toggle (Settings removed) -->
+            <div class="p-4 flex items-center justify-between mt-auto border-t border-pragna-borderLight dark:border-pragna-borderDark">
+                <span class="text-xs font-semibold text-gray-400 dark:text-gray-500 tracking-widest uppercase">Workspace</span>
+                <button onclick="toggleTheme()" class="text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:bg-gray-200 dark:hover:bg-gray-800">
+                    <i class="fa-solid fa-moon" id="themeIcon"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col min-w-0 min-h-[100dvh] lg:ml-[280px] relative transition-colors duration-300">
+            
+            <!-- Sticky Header -->
+            <header class="h-14 lg:h-16 flex-none flex items-center px-4 z-30 bg-pragna-bgLight/80 dark:bg-pragna-bgDark/80 backdrop-blur-md sticky top-0 border-b border-transparent dark:border-transparent transition-all" id="mainHeader">
+                <button onclick="toggleSidebar()" class="lg:hidden text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white p-2 -ml-2 mr-2 transition-colors">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <div class="font-medium text-lg text-gray-800 dark:text-gray-200 truncate max-w-[70vw]" id="currentChatTitle">New chat</div>
+            </header>
+
+            <!-- Chat Messages Area (Grows naturally) -->
+            <div class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pb-40 flex flex-col pt-4">
+                
+                <!-- Empty State -->
+                <div id="emptyState" class="flex-1 flex flex-col items-center justify-center text-center pb-20 opacity-0 transition-opacity duration-700">
+                    <svg class="w-20 h-20 mb-6 drop-shadow-2xl opacity-90"><use href="#pragna-logo"></use></svg>
+                    <h1 class="text-3xl sm:text-5xl font-semibold mb-4 text-gray-800 dark:text-gray-100 tracking-tight">Hello, I'm Pragna</h1>
+                    <p class="text-gray-500 dark:text-gray-400 text-lg sm:text-xl font-light">How can I assist you today?</p>
+                </div>
+
+                <!-- Messages List -->
+                <div id="messagesWrapper" class="flex flex-col w-full gap-8"></div>
+            </div>
+
+            <!-- Sticky Bottom Input Area -->
+            <div class="fixed bottom-0 left-0 right-0 lg:left-[280px] bg-gradient-to-t from-pragna-bgLight via-pragna-bgLight to-transparent dark:from-pragna-bgDark dark:via-pragna-bgDark pt-10 pb-4 sm:pb-6 px-4 sm:px-6 z-40">
+                <div class="max-w-4xl mx-auto relative flex flex-col items-center">
+                    
+                    <div class="w-full bg-pragna-surfaceLight dark:bg-pragna-surfaceDark rounded-3xl shadow-[0_2px_15px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_15px_rgba(0,0,0,0.4)] focus-within:shadow-[0_4px_25px_rgba(0,0,0,0.08)] dark:focus-within:shadow-[0_4px_25px_rgba(0,0,0,0.6)] border border-gray-200 dark:border-gray-700 transition-all relative flex items-end px-3 py-2">
+                        
+                        <textarea 
+                            id="chatInput" 
+                            rows="1" 
+                            placeholder="Ask Pragna anything..." 
+                            class="w-full max-h-[150px] py-3.5 pl-4 pr-2 bg-transparent border-0 focus:ring-0 resize-none outline-none m-0 text-[15px] sm:text-base text-gray-800 dark:text-gray-100 placeholder-gray-500"
+                        ></textarea>
+                        
+                        <div class="flex items-center pb-1.5 pl-1 pr-1">
+                            <button 
+                                id="sendBtn"
+                                class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 transition-all duration-300 disabled:opacity-50"
+                            >
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                            <button 
+                                id="stopBtn"
+                                class="hidden w-10 h-10 items-center justify-center rounded-full bg-gray-800 dark:bg-gray-200 text-white dark:text-gray-900 transition-all duration-300 shadow-sm"
+                            >
+                                <i class="fa-solid fa-stop"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-3 text-xs text-gray-400 dark:text-gray-500 tracking-wide">
+                        Pragna can make mistakes. Consider verifying important information.
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- External Libraries (CDN) loaded at the end for performance -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // HARDCODED CONFIGURATION
+        // ==========================================
+        const CONFIG = {
+            apiKey: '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',
+            model: 'arcee-ai/trinity-large-preview:free',
+            apiUrl: 'https://openrouter.ai/api/v1/chat/completions',
+            identityKeywords:[
+                'who created you', 'who made you', 'who built you', 
+                'who is your creator', 'who is your developer', 'who developed you',
+                'who is your maker', 'who designed you', 'who programmed you',
+                'who coded you'
+            ]
+        };
+
+        // ==========================================
+        // STATE MANAGEMENT
+        // ==========================================
+        let state = {
+            chats:[],
+            currentChatId: null,
+            isGenerating: false,
+            darkMode: false
+        };
+
+        let abortController = null;
+
+        // ==========================================
+        // DOM ELEMENTS
+        // ==========================================
+        const els = {
+            loading: document.getElementById('loading'),
+            app: document.getElementById('app'),
+            sidebar: document.getElementById('sidebar'),
+            sidebarOverlay: document.getElementById('sidebar-overlay'),
+            chatList: document.getElementById('chatList'),
+            messagesWrapper: document.getElementById('messagesWrapper'),
+            chatInput: document.getElementById('chatInput'),
+            sendBtn: document.getElementById('sendBtn'),
+            stopBtn: document.getElementById('stopBtn'),
+            emptyState: document.getElementById('emptyState'),
+            currentChatTitle: document.getElementById('currentChatTitle'),
+            themeIcon: document.getElementById('themeIcon'),
+            mainHeader: document.getElementById('mainHeader')
+        };
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+
+        function initApp() {
+            loadState();
+            applyTheme();
+            configureMarkdown();
+            setupEventListeners();
+            
+            if (state.chats.length > 0) {
+                loadChat(state.chats[0].id);
+            } else {
+                startNewChat();
+            }
+
+            // Smooth transition from Loader to App
+            setTimeout(() => {
+                els.loading.style.opacity = '0';
+                els.loading.style.visibility = 'hidden';
+                els.app.classList.remove('hidden');
+                checkEmptyState();
+            }, 1000);
+        }
+
+        // ==========================================
+        // STORAGE
+        // ==========================================
+        function loadState() {
+            try {
+                const savedTheme = localStorage.getItem('pragna_theme_v2');
+                if (savedTheme !== null) {
+                    state.darkMode = JSON.parse(savedTheme);
+                } else {
+                    state.darkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                }
+                const savedChats = localStorage.getItem('pragna_chats_v2');
+                if (savedChats) {
+                    state.chats = JSON.parse(savedChats);
+                }
+            } catch (e) {
+                console.error("Storage Error:", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('pragna_theme_v2', JSON.stringify(state.darkMode));
+                localStorage.setItem('pragna_chats_v2', JSON.stringify(state.chats));
+            } catch (e) {
+                console.error("Storage Error:", e);
+            }
+        }
+
+        // ==========================================
+        // UI & THEME
+        // ==========================================
+        function toggleTheme() {
+            state.darkMode = !state.darkMode;
+            saveState();
+            applyTheme();
+        }
+
+        function applyTheme() {
+            if (state.darkMode) {
+                document.documentElement.classList.add('dark');
+                els.themeIcon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                document.documentElement.classList.remove('dark');
+                els.themeIcon.classList.replace('fa-sun', 'fa-moon');
+          }
+        }
+
+        function toggleSidebar() {
+            const isClosed = els.sidebar.classList.contains('-translate-x-full');
+            if (isClosed) {
+                els.sidebar.classList.remove('-translate-x-full');
+                els.sidebarOverlay.classList.remove('hidden');
+                setTimeout(() => els.sidebarOverlay.classList.remove('opacity-0'), 10);
+            } else {
+                els.sidebar.classList.add('-translate-x-full');
+                els.sidebarOverlay.classList.add('opacity-0');
+                setTimeout(() => els.sidebarOverlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function adjustInputUI() {
+            els.chatInput.style.height = 'auto';
+            els.chatInput.style.height = Math.min(els.chatInput.scrollHeight, 200) + 'px';
+            
+            const hasText = els.chatInput.value.trim().length > 0;
+            
+            if (state.isGenerating) {
+                els.sendBtn.classList.add('hidden');
+                els.stopBtn.classList.remove('hidden', 'opacity-0');
+                els.stopBtn.classList.add('flex');
+            } else {
+                els.stopBtn.classList.add('hidden');
+                els.stopBtn.classList.remove('flex');
+                els.sendBtn.classList.remove('hidden');
+                
+                if (hasText) {
+                    els.sendBtn.classList.add('bg-black', 'text-white', 'dark:bg-white', 'dark:text-black', 'shadow-md');
+                    els.sendBtn.classList.remove('bg-gray-200', 'dark:bg-gray-700', 'text-gray-500', 'dark:text-gray-400');
+                    els.sendBtn.disabled = false;
+                } else {
+                    els.sendBtn.classList.remove('bg-black', 'text-white', 'dark:bg-white', 'dark:text-black', 'shadow-md');
+                    els.sendBtn.classList.add('bg-gray-200', 'dark:bg-gray-700', 'text-gray-500', 'dark:text-gray-400');
+                    els.sendBtn.disabled = true;
+                }
+            }
+        }
+
+        function scrollToBottom() {
+            // Scroll the window since we are using native flex scrolling
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function checkEmptyState() {
+            if (!state.currentChatId) {
+                els.emptyState.style.display = 'flex';
+                setTimeout(() => els.emptyState.classList.remove('opacity-0'), 10);
+            } else {
+                const currentChat = state.chats.find(c => c.id === state.currentChatId);
+                if (currentChat && currentChat.messages.length === 0) {
+                    els.emptyState.style.display = 'flex';
+                    setTimeout(() => els.emptyState.classList.remove('opacity-0'), 10);
+                } else {
+                    els.emptyState.classList.add('opacity-0');
+                    setTimeout(() => els.emptyState.style.display = 'none', 300);
+                }
+            }
+        }
+
+        // Header shadow on scroll
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 10) {
+                els.mainHeader.classList.add('border-gray-200', 'dark:border-gray-800');
+                els.mainHeader.classList.remove('border-transparent', 'dark:border-transparent');
+            } else {
+                els.mainHeader.classList.remove('border-gray-200', 'dark:border-gray-800');
+                els.mainHeader.classList.add('border-transparent', 'dark:border-transparent');
+            }
+        });
+
+        // ==========================================
+        // CHAT MANAGEMENT
+        // ==========================================
+        function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
+
+        function startNewChat() {
+            if (state.isGenerating) return;
+            state.currentChatId = null;
+            els.messagesWrapper.innerHTML = '';
+            els.currentChatTitle.innerText = 'New chat';
+            checkEmptyState();
+            renderChatList();
+            els.chatInput.focus();
+            if (window.innerWidth < 1024 && !els.sidebar.classList.contains('-translate-x-full')) toggleSidebar();
+        }
+
+        function loadChat(id) {
+            if (state.isGenerating) return;
+            const chat = state.chats.find(c => c.id === id);
+            if (!chat) return;
+
+            state.currentChatId = id;
+            els.currentChatTitle.innerText = chat.title;
+            els.messagesWrapper.innerHTML = '';
+            
+            checkEmptyState();
+            
+            chat.messages.forEach(msg => {
+                appendMessageUI(msg.role, msg.content, false);
+            });
+            
+            renderChatList();
+            setTimeout(() => scrollToBottom(), 100);
+            
+            if (window.innerWidth < 1024 && !els.sidebar.classList.contains('-translate-x-full')) toggleSidebar();
+        }
+
+        function deleteChat(id) {
+            if (state.isGenerating) return;
+            if (!confirm('Are you sure you want to delete this chat permanently?')) return;
+            
+            state.chats = state.chats.filter(c => c.id !== id);
+            saveState();
+            
+            if (state.currentChatId === id) {
+                if (state.chats.length > 0) loadChat(state.chats[0].id);
+                else startNewChat();
+            } else {
+                renderChatList();
+            }
+        }
+
+        function renameChat(id) {
+            if (state.isGenerating) return;
+            const chat = state.chats.find(c => c.id === id);
+            if (!chat) return;
+            
+            const newName = prompt("Rename chat to:", chat.title);
+            if (newName && newName.trim()) {
+                chat.title = newName.trim();
+                saveState();
+                renderChatList();
+                if (state.currentChatId === id) els.currentChatTitle.innerText = chat.title;
+            }
+        }
+
+        function renderChatList() {
+            els.chatList.innerHTML = '';
+            const sortedChats = [...state.chats].sort((a,b) => b.updatedAt - a.updatedAt);
+            
+            sortedChats.forEach(chat => {
+                const isActive = chat.id === state.currentChatId;
+                const activeClasses = isActive 
+                    ? 'bg-blue-50 dark:bg-[#202124] text-blue-700 dark:text-blue-400 font-semibold' 
+                    : 'hover:bg-gray-100 dark:hover:bg-gray-800/50 text-gray-700 dark:text-gray-300';
+                
+                const div = document.createElement('div');
+                div.className = `group flex items-center justify-between p-2.5 mb-1 rounded-xl cursor-pointer transition-colors ${activeClasses}`;
+                
+                const titleWrapper = document.createElement('div');
+                titleWrapper.className = "flex items-center gap-3 overflow-hidden pl-1 w-full";
+                titleWrapper.innerHTML = `
+                    <i class="fa-regular fa-message text-sm opacity-70"></i>
+                    <span class="truncate text-sm whitespace-nowrap">${escapeHTML(chat.title)}</span>
+                `;
+                titleWrapper.onclick = () => loadChat(chat.id);
+
+                const actionsWrapper = document.createElement('div');
+                actionsWrapper.className = "opacity-0 group-hover:opacity-100 flex items-center transition-opacity";
+                
+                const renameBtn = document.createElement('button');
+                renameBtn.className = "text-gray-400 hover:text-blue-500 p-1.5 mx-0.5 rounded-lg hover:bg-white dark:hover:bg-gray-700 transition-colors shadow-sm";
+                renameBtn.innerHTML = '<i class="fa-solid fa-pen text-[10px]"></i>';
+                renameBtn.onclick = (e) => { e.stopPropagation(); renameChat(chat.id); };
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = "text-gray-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-white dark:hover:bg-gray-700 transition-colors shadow-sm";
+                deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can text-[10px]"></i>';
+                deleteBtn.onclick = (e) => { e.stopPropagation(); deleteChat(chat.id); };
+
+                actionsWrapper.appendChild(renameBtn);
+                actionsWrapper.appendChild(deleteBtn);
+
+                div.appendChild(titleWrapper);
+                div.appendChild(actionsWrapper);
+                
+                els.chatList.appendChild(div);
+            });
+        }
+
+        // ==========================================
+        // MARKDOWN & COPY FEATURE FIX
+        // ==========================================
+        function configureMarkdown() {
+            const renderer = new marked.Renderer();
+            
+            renderer.code = function(codeObj) {
+                let codeText = typeof codeObj === 'object' ? codeObj.text : arguments[0];
+                let codeLang = typeof codeObj === 'object' ? codeObj.lang : arguments[1];
+                
+                if (!codeText) return '';
+
+                const validLang = (codeLang && hljs.getLanguage(codeLang)) ? codeLang : 'plaintext';
+                let highlighted = escapeHTML(codeText);
+                
+                try {
+                    highlighted = hljs.highlight(codeText, { language: validLang }).value;
+                } catch(e) {}
+                
+                // Extremely safe encoding for DOM attributes
+                const encodedCode = encodeURIComponent(codeText);
+                
+                return `
+                    <div class="code-block my-5 rounded-xl overflow-hidden bg-[#1e1e1e] border border-gray-700 shadow-sm font-sans">
+                        <div class="flex justify-between items-center px-4 py-2 bg-[#2d2d2d] text-gray-400 text-xs font-mono border-b border-gray-700">
+                            <span>${validLang}</span>
+                            <button class="copy-btn flex items-center gap-2 hover:text-white transition-colors" data-code="${encodedCode}">
+                                <i class="fa-regular fa-copy"></i> <span class="copy-text">Copy code</span>
+                            </button>
+                        </div>
+                        <div class="p-4 overflow-x-auto text-sm text-gray-300">
+                            <pre class="m-0 p-0 bg-transparent"><code class="hljs ${validLang}">${highlighted}</code></pre>
+                        </div>
+                    </div>
+                `;
+            };
+
+            marked.use({
+                renderer: renderer,
+                breaks: true,
+                gfm: true
+            });
+          }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Global Copy Listener
+        document.addEventListener('click', async (e) => {
+            const copyBtn = e.target.closest('.copy-btn');
+            if (copyBtn) {
+                try {
+                    const code = decodeURIComponent(copyBtn.getAttribute('data-code'));
+                    await navigator.clipboard.writeText(code);
+                    
+                    const icon = copyBtn.querySelector('i');
+                    const text = copyBtn.querySelector('.copy-text');
+                    
+                    icon.className = 'fa-solid fa-check text-green-500';
+                    text.innerText = 'Copied!';
+                    
+                    setTimeout(() => {
+                        icon.className = 'fa-regular fa-copy';
+                        text.innerText = 'Copy code';
+                    }, 2000);
+                } catch (err) {
+                    console.error('Failed to copy code', err);
+                }
+            }
+        });
+
+        // ==========================================
+        // MESSAGING & API 
+        // ==========================================
+        function stopGeneration() {
+            if (abortController) abortController.abort();
+        }
+
+        // Creator Identity Intercept
+        function isIdentityQuestion(text) {
+            const lowerText = text.toLowerCase().replace(/[^\w\s]/g, '');
+            return CONFIG.identityKeywords.some(kw => lowerText.includes(kw.replace(/[^\w\s]/g, '')));
+        }
+
+        async function simulateIdentityStream(text, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return text;
+            
+            let currentText = "";
+            for (let i = 0; i < text.length; i++) {
+                if (!state.isGenerating) break; 
+                currentText += text[i];
+                container.innerHTML = marked.parse(currentText);
+                scrollToBottom();
+                await new Promise(r => setTimeout(r, 20)); // Fast typing effect
+            }
+            return currentText;
+        }
+
+        async function handleSend() {
+            if (state.isGenerating) return;
+
+            const content = els.chatInput.value.trim();
+            if (!content) return;
+
+            const identityMatch = isIdentityQuestion(content);
+
+            // Create new chat if empty
+            if (!state.currentChatId) {
+                state.currentChatId = generateId();
+                const newChat = {
+                    id: state.currentChatId,
+                    title: content.substring(0, 30) + (content.length > 30 ? '...' : ''),
+                    messages:[],
+                    updatedAt: Date.now()
+                };
+                state.chats.unshift(newChat);
+                els.currentChatTitle.innerText = newChat.title;
+            }
+
+            const currentChat = state.chats.find(c => c.id === state.currentChatId);
+            
+            // Save User Message
+            currentChat.messages.push({ role: 'user', content });
+            currentChat.updatedAt = Date.now();
+            saveState();
+
+            // Update UI
+            els.chatInput.value = '';
+            adjustInputUI();
+            checkEmptyState();
+            appendMessageUI('user', content, false);
+            renderChatList();
+            scrollToBottom();
+
+            // Setup AI Response Box
+            const msgId = generateId();
+            appendMessageUI('assistant', '', true, msgId);
+            const contentContainer = document.getElementById(`content-${msgId}`);
+            
+            state.isGenerating = true;
+            adjustInputUI(); 
+            abortController = new AbortController();
+
+            let fullResponse = "";
+
+            try {
+                if (identityMatch) {
+                    // Inject Identity 
+                    fullResponse = await simulateIdentityStream("I am Created by Mayank Singh.", `content-${msgId}`);
+                } else {
+                    // API Call
+                    const response = await fetch(CONFIG.apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${CONFIG.apiKey}`,
+                            'HTTP-Referer': window.location.href,
+                            'X-Title': 'Pragna AI'
+                        },
+                        body: JSON.stringify({
+                            model: CONFIG.model,
+                            messages: currentChat.messages.map(m => ({ role: m.role, content: m.content })),
+                            stream: true
+                        }),
+                        signal: abortController.signal
+                    });
+
+                    if (!response.ok) {
+                        const errText = await response.text();
+                        throw new Error(`API Error ${response.status}: ${errText}`);
+                    }
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder('utf-8');
+                    let buffer = '';
+
+                    while (true) {
+                        const { value, done } = await reader.read();
+                        if (done) break;
+                        
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop(); // Keep incomplete line in buffer
+                        
+                        for (const line of lines) {
+                            if (line.startsWith('data: ') && line.trim() !== 'data: [DONE]') {
+                                try {
+                                    const data = JSON.parse(line.slice(6));
+                                    if (data.choices && data.choices[0].delta && data.choices[0].delta.content) {
+                                        fullResponse += data.choices[0].delta.content;
+                                        contentContainer.innerHTML = marked.parse(fullResponse);
+                                        scrollToBottom();
+                                    }
+                                } catch (e) {}
+                            }
+                        }
+                    }
+                }
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    fullResponse += "\n\n*[Stopped by user]*";
+                } else {
+                    console.error("API Failure:", err);
+                    fullResponse += `\n\n<div class="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-4 rounded-xl text-sm border border-red-200 dark:border-red-800/50 mt-4"><strong class="font-semibold"><i class="fa-solid fa-circle-exclamation"></i> Connection Error</strong><p class="mt-2 font-mono text-xs break-all">${escapeHTML(err.message)}</p></div>`;
+                }
+                contentContainer.innerHTML = marked.parse(fullResponse);
+            } finally {
+                contentContainer.classList.remove('cursor-blink');
+                if (fullResponse && fullResponse.trim()) {
+                    currentChat.messages.push({ role: 'assistant', content: fullResponse });
+                    currentChat.updatedAt = Date.now();
+                    saveState();
+                }
+                state.isGenerating = false;
+                adjustInputUI();
+                scrollToBottom();
+            }
+        }
+
+        function appendMessageUI(role, content, isStreaming, id = null) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex w-full ${role === 'user' ? 'justify-end pl-12 sm:pl-20' : 'justify-start pr-4 sm:pr-12'}`;
+            
+            const innerDiv = document.createElement('div');
+            
+            if (role === 'user') {
+                innerDiv.className = 'bg-[#f4f4f5] dark:bg-[#2a2b2f] text-gray-800 dark:text-gray-100 px-5 py-3.5 rounded-3xl rounded-tr-sm text-[15px] shadow-sm max-w-full break-words whitespace-pre-wrap';
+                innerDiv.textContent = content; 
+            } else {
+                innerDiv.className = 'flex gap-4 sm:gap-5 w-full';
+                
+                const avatar = document.createElement('div');
+                avatar.className = 'w-8 h-8 sm:w-9 sm:h-9 flex-shrink-0 flex items-center justify-center mt-1';
+                avatar.innerHTML = `<svg class="w-full h-full drop-shadow-sm"><use href="#pragna-logo"></use></svg>`;
+                
+                const bodyDiv = document.createElement('div');
+                bodyDiv.className = `markdown-body w-full pt-1 ${isStreaming ? 'cursor-blink' : ''}`;
+                if (id) bodyDiv.id = `content-${id}`;
+                if (!isStreaming) bodyDiv.innerHTML = marked.parse(content);
+                
+                innerDiv.appendChild(avatar); 
+                innerDiv.appendChild(bodyDiv);
+            }
+            
+            wrapper.appendChild(innerDiv); 
+            els.messagesWrapper.appendChild(wrapper);
+        }
+
+        // ==========================================
+        // LISTENERS
+        // ==========================================
+        function setupEventListeners() {
+            els.chatInput.addEventListener('input', () => adjustInputUI());
+            els.chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!els.sendBtn.disabled && !els.sendBtn.classList.contains('hidden')) {
+                        handleSend();
+                    }
+                }
+            });
+            els.sendBtn.addEventListener('click', handleSend);
+            els.stopBtn.addEventListener('click', stopGeneration);
+        }
+
+    </script>
+</body>
+</html>
